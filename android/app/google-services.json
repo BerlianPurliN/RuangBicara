@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "835720446918",
+    "project_id": "ruangbicara",
+    "storage_bucket": "ruangbicara.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:835720446918:android:00662d6cdf04625be7e8c7",
+        "android_client_info": {
+          "package_name": "com.example.ruangbicara"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB6E6Y_jfg1xmP2MR4VTebIoWFU2awEMHQ"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
