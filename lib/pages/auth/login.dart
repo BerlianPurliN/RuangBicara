@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
-import 'package:ruangbicara/pages/Auth/auth_service.dart';
+import 'package:ruangbicara/pages/auth/auth_service.dart';
 import 'package:ruangbicara/routes/app_routes.dart';
 import 'package:ruangbicara/theme/colors.dart';
 import 'package:ruangbicara/theme/fonts.dart';
