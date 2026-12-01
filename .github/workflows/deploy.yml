@@ -34,6 +34,9 @@ jobs:
       - name: Build Flutter Web
         run: flutter build web --release
 
+      - name: Build Launcher
+        run: dart run flutter_launcher_icons
+
       - name: Install Vercel CLI
         run: npm install --global vercel@latest
 
