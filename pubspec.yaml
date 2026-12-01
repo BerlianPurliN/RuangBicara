@@ -28,6 +28,7 @@ flutter:
 
   assets:
     - .env
+    - assets/
 
 flutter_launcher_icons:
   image_path: "assets/logo_RuangBicara.png"

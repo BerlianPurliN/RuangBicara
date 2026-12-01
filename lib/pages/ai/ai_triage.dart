@@ -3,6 +3,7 @@ import 'package:ruangbicara/routes/app_routes.dart';
 import 'package:ruangbicara/services/ai_triage_service.dart';
 import 'package:ruangbicara/theme/colors.dart';
 import 'package:ruangbicara/theme/fonts.dart';
+
 // Sesuaikan path import di bawah ini dengan struktur folder project Anda
 
 class AiTriagePage extends StatefulWidget {
@@ -186,7 +187,7 @@ class _AiTriagePageState extends State<AiTriagePage> {
             ),
             child: ClipOval(
               child: Image.asset(
-                '../assets/logo_RuangBicara_only.png',
+                'assets/logo_RuangBicara_only.png',
                 fit: BoxFit.cover,
               ),
             ),

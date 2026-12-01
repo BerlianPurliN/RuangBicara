@@ -112,12 +112,10 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           shape: BoxShape.circle,
-                          
-                          
                         ),
                         child: ClipOval(
                           child: Image.asset(
-                            '../assets/logo_RuangBicara_only.png',
+                            'assets/logo_RuangBicara_only.png',
                             fit: BoxFit.cover,
                           ),
                         ),
@@ -360,7 +358,10 @@ class _CustomerDashboardState extends State<CustomerDashboard> {
                               const SizedBox(height: 18),
                               ElevatedButton(
                                 onPressed: () {
-                                  Navigator.pushNamed(context, AppRoutes.aiTriage);
+                                  Navigator.pushNamed(
+                                    context,
+                                    AppRoutes.aiTriage,
+                                  );
                                 },
                                 style: ElevatedButton.styleFrom(
                                   backgroundColor: AppColors.tertiary,

@@ -132,7 +132,7 @@ class _LoginPageState extends State<LoginPage> {
                       ),
                       child: ClipOval(
                         child: Image.asset(
-                          '../assets/logo_RuangBicara_only.png',
+                          'assets/logo_RuangBicara_only.png',
                           fit: BoxFit.cover,
                         ),
                       ),

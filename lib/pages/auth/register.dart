@@ -137,7 +137,7 @@ class _RegisterPageState extends State<RegisterPage> {
                       ),
                       child: ClipOval(
                         child: Image.asset(
-                          '../assets/logo_RuangBicara.png',
+                          'assets/logo_RuangBicara.png',
                           fit: BoxFit.cover,
                         ),
                       ),

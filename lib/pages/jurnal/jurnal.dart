@@ -235,157 +235,157 @@ class _JurnalPageState extends State<JurnalPage>
   }
 
   @override
-Widget build(BuildContext context) {
-  return Scaffold(
-    backgroundColor: const Color(0xFFF8FAFC),
-    body: SafeArea(
-      bottom: false,
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // 1. Custom Top AppBar
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: _buildTopBar(),
-            ),
-            const SizedBox(height: 14),
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: const Color(0xFFF8FAFC),
+      body: SafeArea(
+        bottom: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 16, 20, 110),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // 1. Custom Top AppBar
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: _buildTopBar(),
+              ),
+              const SizedBox(height: 14),
 
-            // 2. Konten Dinamis dari Firestore (tanpa Expanded & tanpa SingleChildScrollView ganda)
-            StreamBuilder<List>(
-              stream: _journalsStream,
-              builder: (context, snapshot) {
-                // Tampilkan skeleton HANYA ketika proses loading berjalan
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return _buildSkeletonContent();
-                }
+              // 2. Konten Dinamis dari Firestore (tanpa Expanded & tanpa SingleChildScrollView ganda)
+              StreamBuilder<List>(
+                stream: _journalsStream,
+                builder: (context, snapshot) {
+                  // Tampilkan skeleton HANYA ketika proses loading berjalan
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return _buildSkeletonContent();
+                  }
 
-                if (snapshot.hasError) {
+                  if (snapshot.hasError) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        _buildHeaderSection(),
+                        const SizedBox(height: 20),
+                        _buildErrorCard(),
+                      ],
+                    );
+                  }
+
+                  final allJournals = snapshot.data ?? [];
+                  final weeklySummary = _computeWeeklySummary(allJournals);
+                  final filteredJournals = _selectedCategory == 'Semua'
+                      ? allJournals
+                      : allJournals
+                            .where(
+                              (item) =>
+                                  (item['category'] ?? 'Refleksi').toString() ==
+                                  _selectedCategory,
+                            )
+                            .toList();
+
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
+                      // Header Jurnal & Mood + Button Catat Mood
                       _buildHeaderSection(),
-                      const SizedBox(height: 20),
-                      _buildErrorCard(),
-                    ],
-                  );
-                }
+                      const SizedBox(height: 18),
 
-                final allJournals = snapshot.data ?? [];
-                final weeklySummary = _computeWeeklySummary(allJournals);
-                final filteredJournals = _selectedCategory == 'Semua'
-                    ? allJournals
-                    : allJournals
-                        .where(
-                          (item) =>
-                              (item['category'] ?? 'Refleksi').toString() ==
-                              _selectedCategory,
-                        )
-                        .toList();
+                      // Card Tren Emosi Mingguan (otomatis dari Firestore)
+                      _buildWeeklyTrendCard(weeklySummary),
+                      const SizedBox(height: 18),
 
-                return Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Header Jurnal & Mood + Button Catat Mood
-                    _buildHeaderSection(),
-                    const SizedBox(height: 18),
+                      // Banner Latihan Pernapasan 3 Menit
+                      _buildBreathingBanner(),
+                      const SizedBox(height: 24),
 
-                    // Card Tren Emosi Mingguan (otomatis dari Firestore)
-                    _buildWeeklyTrendCard(weeklySummary),
-                    const SizedBox(height: 18),
-
-                    // Banner Latihan Pernapasan 3 Menit
-                    _buildBreathingBanner(),
-                    const SizedBox(height: 24),
-
-                    // Header Catatan Harian
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.baseline,
-                          textBaseline: TextBaseline.alphabetic,
-                          children: [
-                            Text(
-                              'Catatan Harian',
-                              style: AppFonts.headingMedium(
-                                color: const Color(0xFF0F172A),
-                              ),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              '(${allJournals.length} catatan)',
-                              style: AppFonts.caption(
-                                color: AppColors.neutral,
-                              ),
-                            ),
-                          ],
-                        ),
-                        InkWell(
-                          onTap: () {
-                            // TODO: Arahkan ke halaman arsip jurnal
-                          },
-                          child: Row(
+                      // Header Catatan Harian
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Row(
+                            crossAxisAlignment: CrossAxisAlignment.baseline,
+                            textBaseline: TextBaseline.alphabetic,
                             children: [
                               Text(
-                                'Lihat Arsip',
-                                style: AppFonts.caption(
-                                  color: AppColors.primary,
-                                  fontWeight: FontWeight.w700,
+                                'Catatan Harian',
+                                style: AppFonts.headingMedium(
+                                  color: const Color(0xFF0F172A),
                                 ),
                               ),
-                              const SizedBox(width: 2),
-                              const Icon(
-                                Icons.chevron_right_rounded,
-                                size: 16,
-                                color: AppColors.primary,
+                              const SizedBox(width: 6),
+                              Text(
+                                '(${allJournals.length} catatan)',
+                                style: AppFonts.caption(
+                                  color: AppColors.neutral,
+                                ),
                               ),
                             ],
                           ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 12),
-
-                    // Filter Chips Kategori
-                    _buildCategoryFilter(),
-                    const SizedBox(height: 16),
-
-                    // Daftar Card Catatan Harian / Empty State
-                    if (allJournals.isEmpty)
-                      _buildEmptyJournalState(
-                        title: 'Belum Ada Catatan Jurnal',
-                        subtitle:
-                            'Simpan hasil analisis AI Triage atau mulai catat suasana hatimu hari ini.',
-                      )
-                    else if (filteredJournals.isEmpty)
-                      _buildEmptyJournalState(
-                        title: 'Belum Ada Catatan',
-                        subtitle:
-                            'Belum ada catatan pada kategori "$_selectedCategory".',
-                      )
-                    else
-                      ...filteredJournals.map(
-                        (journal) => Padding(
-                          padding: const EdgeInsets.only(bottom: 14),
-                          child: _buildJournalCard(journal),
-                        ),
+                          InkWell(
+                            onTap: () {
+                              // TODO: Arahkan ke halaman arsip jurnal
+                            },
+                            child: Row(
+                              children: [
+                                Text(
+                                  'Lihat Arsip',
+                                  style: AppFonts.caption(
+                                    color: AppColors.primary,
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                                const SizedBox(width: 2),
+                                const Icon(
+                                  Icons.chevron_right_rounded,
+                                  size: 16,
+                                  color: AppColors.primary,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
                       ),
-                    const SizedBox(height: 6),
+                      const SizedBox(height: 12),
 
-                    // Card Pengingat Lembut
-                    _buildGentleReminderCard(),
-                  ],
-                );
-              },
-            ),
-          ],
+                      // Filter Chips Kategori
+                      _buildCategoryFilter(),
+                      const SizedBox(height: 16),
+
+                      // Daftar Card Catatan Harian / Empty State
+                      if (allJournals.isEmpty)
+                        _buildEmptyJournalState(
+                          title: 'Belum Ada Catatan Jurnal',
+                          subtitle:
+                              'Simpan hasil analisis AI Triage atau mulai catat suasana hatimu hari ini.',
+                        )
+                      else if (filteredJournals.isEmpty)
+                        _buildEmptyJournalState(
+                          title: 'Belum Ada Catatan',
+                          subtitle:
+                              'Belum ada catatan pada kategori "$_selectedCategory".',
+                        )
+                      else
+                        ...filteredJournals.map(
+                          (journal) => Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: _buildJournalCard(journal),
+                          ),
+                        ),
+                      const SizedBox(height: 6),
+
+                      // Card Pengingat Lembut
+                      _buildGentleReminderCard(),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
-}
+    );
+  }
 
   Widget _buildSkeletonContent() {
     return FadeTransition(
@@ -672,7 +672,7 @@ Widget build(BuildContext context) {
               ),
               child: ClipOval(
                 child: Image.asset(
-                  '../assets/logo_RuangBicara_only.png',
+                  'assets/logo_RuangBicara_only.png',
                   fit: BoxFit.cover,
                 ),
               ),
@@ -687,7 +687,10 @@ Widget build(BuildContext context) {
                     color: AppColors.primary,
                   ).copyWith(fontWeight: FontWeight.w700, fontSize: 16),
                 ),
-                Text('Jurnal', style: AppFonts.caption(color: AppColors.neutral)),
+                Text(
+                  'Jurnal',
+                  style: AppFonts.caption(color: AppColors.neutral),
+                ),
               ],
             ),
           ],

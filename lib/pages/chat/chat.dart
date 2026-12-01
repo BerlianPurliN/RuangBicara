@@ -21,7 +21,7 @@ class _ChatPageState extends State<ChatPage> {
   final _chatList = [
     {
       'name': 'Dr. Alika Pramesti, M.Psi.',
-      'avatar': '../../../assets/avatar.png',
+      'avatar': 'assets/avatar.png',
       'isVerified': true,
       'time': '14:20',
       'badgeText': 'Psikolog Klinis',
@@ -36,7 +36,7 @@ class _ChatPageState extends State<ChatPage> {
     },
     {
       'name': 'Dimas Wicaksono, M.Psi.',
-      'avatar': '../../../assets/avatar.png',
+      'avatar': 'assets/avatar.png',
       'isVerified': true,
       'time': 'Kemarin',
       'badgeText': 'Konselor Karir & Mental',
@@ -51,7 +51,7 @@ class _ChatPageState extends State<ChatPage> {
     },
     {
       'name': 'Psikolog Nadia, M.Psi.',
-      'avatar': '../../../assets/avatar.png',
+      'avatar': 'assets/avatar.png',
       'isVerified': false,
       'time': '20 Nov',
       'badgeText': '• Sesi Selesai',
@@ -66,7 +66,7 @@ class _ChatPageState extends State<ChatPage> {
     },
     {
       'name': 'Berlian Purli N, M.Psi.',
-      'avatar': '../../../assets/avatar.png',
+      'avatar': 'assets/avatar.png',
       'isVerified': false,
       'time': '20 Nov',
       'badgeText': '• Sesi Selesai',
@@ -147,7 +147,7 @@ class _ChatPageState extends State<ChatPage> {
               ),
               child: ClipOval(
                 child: Image.asset(
-                  '../assets/logo_RuangBicara_only.png',
+                  'assets/logo_RuangBicara_only.png',
                   fit: BoxFit.cover,
                 ),
               ),
