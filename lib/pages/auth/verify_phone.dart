@@ -2,6 +2,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:ruangbicara/pages/auth/auth_service.dart';
 import 'package:ruangbicara/theme/colors.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 class VerifyPhonePage extends StatefulWidget {
   const VerifyPhonePage({super.key});
@@ -116,6 +117,15 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
       }
     } finally {
       if (mounted) setState(() => _isVerifyingOtp = false);
+    }
+  }
+
+  Future<void> _handleContactAdminWa() async {
+    final Uri waUrl = Uri.parse(
+      "https://wa.me/6285730560388?text=${Uri.encodeComponent('Halo Admin, saya butuh kode OTP untuk tahap pengembangan.')}",
+    );
+    if (await canLaunchUrl(waUrl)) {
+      await launchUrl(waUrl, mode: LaunchMode.externalApplication);
     }
   }
 
@@ -253,7 +263,35 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
                       icon: Icons.sms_outlined,
                     ),
                   ),
-                  const SizedBox(height: 16),
+
+                  const Text(
+                    "*Silahkan Hubungi Admin Untuk Mendapatkan Kode OTP\n(Karena Masih Dalam Tahap Pengembangan)",
+                    style: TextStyle(fontSize: 13, color: Colors.grey),
+                  ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: AppColors.primary,
+                      side: const BorderSide(color: AppColors.primary),
+                      padding: const EdgeInsets.symmetric(
+                        vertical: 16,
+                        horizontal: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                    onPressed: _handleContactAdminWa,
+                    icon: const Icon(Icons.chat),
+                    label: const Text(
+                      "Hubungi Admin WA (0857-3056-0388)",
+                      style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 8),
 
                   _isVerifyingOtp
                       ? const Center(
