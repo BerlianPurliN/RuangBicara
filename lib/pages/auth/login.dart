@@ -100,146 +100,188 @@ class _LoginPageState extends State<LoginPage> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: Center(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Center(
-                    child: Container(
-                      padding: const EdgeInsets.all(10.0),
-                      height: 100,
-                      width: 100,
-                      decoration: BoxDecoration(
-                        color: Colors.white,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: AppColors.primary.withValues(alpha: 0.12),
-                            blurRadius: 20,
-                            spreadRadius: 5,
+      // Mencegah gambar background ikut terpotong/bergeser saat keyboard muncul
+      resizeToAvoidBottomInset: false,
+      body: Stack(
+        children: [
+          // Layer 1: Background gambar fleksibel (full screen)
+          Positioned.fill(
+            child: Image.asset(
+              'assets/background.png', // Sesuaikan nama file gambar Anda
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+            ),
+          ),
+
+          Positioned.fill(
+            child: Container(color: Colors.white.withValues(alpha: 0.25)),
+          ),
+
+          // Layer 2: Konten Form Login
+          SafeArea(
+            child: Padding(
+              // Memberi ruang scroll otomatis saat keyboard muncul
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                            child: Container(
+                              padding: const EdgeInsets.all(10.0),
+                              height: 100,
+                              width: 100,
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.primary.withValues(
+                                      alpha: 0.12,
+                                    ),
+                                    blurRadius: 20,
+                                    spreadRadius: 5,
+                                  ),
+                                ],
+                              ),
+                              child: ClipOval(
+                                child: Image.asset(
+                                  'assets/logo_RuangBicara_only.png',
+                                  fit: BoxFit.cover,
+                                ),
+                              ),
+                            ),
+                          )
+                          .animate()
+                          .fadeIn(duration: 800.ms)
+                          .scale(
+                            begin: const Offset(0.5, 0.5),
+                            curve: Curves.bounceOut,
+                          )
+                          .animate(onPlay: (controller) => controller.repeat())
+                          .shimmer(
+                            delay: 0.5.seconds,
+                            duration: 1.seconds,
+                            color: AppColors.secondary.withValues(alpha: 0.45),
+                          ),
+                      const SizedBox(height: 40),
+                      Text(
+                        "Haloo, Selamat Datang",
+                        textAlign: TextAlign.center,
+                        style: AppFonts.headingLarge(color: AppColors.primary),
+                      ),
+                      const SizedBox(height: 30),
+                      TextField(
+                        controller: _emailController,
+                        keyboardType: TextInputType.emailAddress,
+                        textInputAction: TextInputAction.next,
+                        style: AppFonts.body(
+                          color: Colors.black87,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        decoration: _buildInputDecoration(
+                          label: "Email",
+                          icon: Icons.email_outlined,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      TextField(
+                        controller: _passwordController,
+                        obscureText: _isObscured,
+                        textInputAction: TextInputAction.done,
+                        onSubmitted: (_) => _isLoading ? null : _handleLogin(),
+                        style: AppFonts.body(
+                          color: Colors.black87,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        decoration: _buildInputDecoration(
+                          label: "Password",
+                          icon: Icons.lock_outline,
+                          suffixIcon: IconButton(
+                            icon: Icon(
+                              _isObscured
+                                  ? Icons.visibility_outlined
+                                  : Icons.visibility_off_outlined,
+                              color: AppColors.neutral,
+                            ),
+                            onPressed: () {
+                              setState(() => _isObscured = !_isObscured);
+                            },
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 30),
+                      _isLoading
+                          ? const Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.primary,
+                              ),
+                            )
+                          : Center(
+                              child: ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: Colors.white,
+                                  // Padding horizontal mengatur ruang kiri-kanan teks, vertical diperkecil agar lebih ringkas
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 36,
+                                    vertical: 12,
+                                  ),
+                                  // Mencegah tombol terlalu kecil jika teksnya pendek, tetap fleksibel jika teks panjang
+                                  minimumSize: const Size(120, 44),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                  elevation: 3,
+                                  shadowColor: AppColors.primary.withValues(
+                                    alpha: 0.4,
+                                  ),
+                                ),
+                                onPressed: _handleLogin,
+                                child: Text(
+                                  "Masuk",
+                                  style: AppFonts.title(color: Colors.white),
+                                ),
+                              ),
+                            ),
+                      const SizedBox(height: 24),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Text(
+                            "Belum punya akun? ",
+                            style: AppFonts.body(color: AppColors.neutral),
+                          ),
+                          GestureDetector(
+                            onTap: () {
+                              Navigator.pushNamed(context, AppRoutes.register);
+                            },
+                            child: Text(
+                              "Daftar sekarang",
+                              style: AppFonts.body(
+                                color: AppColors.primary,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                           ),
                         ],
                       ),
-                      child: ClipOval(
-                        child: Image.asset(
-                          'assets/logo_RuangBicara_only.png',
-                          fit: BoxFit.cover,
-                        ),
-                      ),
-                    ),
-                  )
-                  .animate()
-                  .fadeIn(duration: 800.ms)
-                  .scale(begin: const Offset(0.5, 0.5), curve: Curves.bounceOut)
-                  .animate(onPlay: (controller) => controller.repeat())
-                  .shimmer(
-                    delay: 0.5.seconds,
-                    duration: 1.seconds,
-                    color: AppColors.secondary.withValues(alpha: 0.45),
-                  ),
-              const SizedBox(height: 40),
-              Text(
-                "Haloo, Selamat Datang",
-                textAlign: TextAlign.center,
-                style: AppFonts.headingLarge(color: AppColors.primary),
-              ),
-              const SizedBox(height: 30),
-              TextField(
-                controller: _emailController,
-                keyboardType: TextInputType.emailAddress,
-                textInputAction: TextInputAction.next,
-                style: AppFonts.body(color: Colors.black87),
-                decoration: _buildInputDecoration(
-                  label: "Email",
-                  icon: Icons.email_outlined,
-                ),
-              ),
-              const SizedBox(height: 20),
-              TextField(
-                controller: _passwordController,
-                obscureText: _isObscured,
-                textInputAction: TextInputAction.done,
-                onSubmitted: (_) => _isLoading ? null : _handleLogin(),
-                style: AppFonts.body(color: Colors.black87),
-                decoration: _buildInputDecoration(
-                  label: "Password",
-                  icon: Icons.lock_outline,
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _isObscured
-                          ? Icons.visibility_outlined
-                          : Icons.visibility_off_outlined,
-                      color: AppColors.neutral,
-                    ),
-                    onPressed: () {
-                      setState(() => _isObscured = !_isObscured);
-                    },
+                    ],
                   ),
                 ),
               ),
-              const SizedBox(height: 30),
-              _isLoading
-                  ? const Center(
-                      child: CircularProgressIndicator(
-                        color: AppColors.primary,
-                      ),
-                    )
-                  : Center(
-                      child: ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          // Padding horizontal mengatur ruang kiri-kanan teks, vertical diperkecil agar lebih ringkas
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 36,
-                            vertical: 12,
-                          ),
-                          // Mencegah tombol terlalu kecil jika teksnya pendek, tetap fleksibel jika teks panjang
-                          minimumSize: const Size(120, 44),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          elevation: 3,
-                          shadowColor: AppColors.primary.withValues(alpha: 0.4),
-                        ),
-                        onPressed: _handleLogin,
-                        child: Text(
-                          "Masuk",
-                          style: AppFonts.title(color: Colors.white),
-                        ),
-                      ),
-                    ),
-              const SizedBox(height: 24),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    "Belum punya akun? ",
-                    style: AppFonts.body(color: AppColors.neutral),
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pushNamed(context, AppRoutes.register);
-                    },
-                    child: Text(
-                      "Daftar sekarang",
-                      style: AppFonts.body(
-                        color: AppColors.primary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }

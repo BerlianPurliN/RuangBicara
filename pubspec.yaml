@@ -32,7 +32,7 @@ flutter:
     - assets/
 
 flutter_launcher_icons:
-  image_path: "assets/logo_RuangBicara.png"
+  image_path: "assets/logo_RuangBicara_only.png"
 
   # Android
   android: "launcher_icon"
@@ -45,17 +45,17 @@ flutter_launcher_icons:
   # Web
   web:
     generate: true
-    image_path: "assets/logo_RuangBicara.png"
+    image_path: "assets/logo_RuangBicara_only.png"
     background_color: "#FFFFFF"
     theme_color: "#FFFFFF"
 
   # Windows
   windows:
     generate: true
-    image_path: "assets/logo_RuangBicara.png"
+    image_path: "assets/logo_RuangBicara_only.png"
     icon_size: 48 # ukuran antara 48 sampai 256
 
   # macOS
   macos:
     generate: true
-    image_path: "assets/logo_RuangBicara.png"
+    image_path: "assets/logo_RuangBicara_only.png"

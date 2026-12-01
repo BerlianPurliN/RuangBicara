@@ -86,134 +86,174 @@ class _VerifyEmailPageState extends State<VerifyEmailPage> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     final userEmail = FirebaseAuth.instance.currentUser?.email ?? '-';
 
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    height: 110,
-                    width: 110,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.mark_email_unread_outlined,
-                      size: 54,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 28),
-                const Text(
-                  "Verifikasi Email Anda",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  "Langkah 1 dari 2\nKami telah mengirimkan tautan verifikasi ke:",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  userEmail,
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.black87,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  "Silakan buka email tersebut dan klik tautan verifikasi, lalu tekan tombol di bawah ini.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 13, color: Colors.grey.shade600),
-                ),
-                const SizedBox(height: 32),
+      // Mencegah gambar background ikut terpotong/bergeser saat keyboard muncul
+      resizeToAvoidBottomInset: false,
+      body: Stack(
+        children: [
+          // Layer 1: Background gambar fleksibel (full screen)
+          Positioned.fill(
+            child: Image.asset(
+              'assets/background.png',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+            ),
+          ),
 
-                // Tombol Cek Status Verifikasi
-                _isChecking
-                    ? const Center(
-                        child: CircularProgressIndicator(
+          Positioned.fill(
+            child: Container(
+              color: Colors.white.withValues(alpha: 0.25),
+            ),
+          ),
+
+          // Layer 2: Konten Verifikasi Email
+          SafeArea(
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Center(
+                        child: Container(
+                          height: 110,
+                          width: 110,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.mark_email_unread_outlined,
+                            size: 54,
+                            color: AppColors.primary,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+                      const Text(
+                        "Verifikasi Email Anda",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
                           color: AppColors.primary,
                         ),
-                      )
-                    : ElevatedButton(
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: AppColors.primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        "Langkah 1 dari 2\nKami telah mengirimkan tautan verifikasi ke:",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        userEmail,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.black87,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        "Silakan buka email tersebut dan klik tautan verifikasi, lalu tekan tombol di bawah ini.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                      const SizedBox(height: 32),
+
+                      // Tombol Cek Status Verifikasi
+                      _isChecking
+                          ? const Center(
+                              child: CircularProgressIndicator(
+                                color: AppColors.primary,
+                              ),
+                            )
+                          : ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: AppColors.primary,
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 16,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                              ),
+                              onPressed: _handleCheckVerification,
+                              child: const Text(
+                                "Saya Sudah Verifikasi Email",
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                      const SizedBox(height: 14),
+
+                      // Tombol Kirim Ulang Email
+                      OutlinedButton(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primary,
+                          side: const BorderSide(color: AppColors.primary),
+                          padding: const EdgeInsets.symmetric(vertical: 14),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        onPressed: _handleCheckVerification,
-                        child: const Text(
-                          "Saya Sudah Verifikasi Email",
-                          style: TextStyle(
-                            fontSize: 15,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        onPressed: (_isResending || _resendCooldown > 0)
+                            ? null
+                            : _handleResendEmail,
+                        child: Text(
+                          _resendCooldown > 0
+                              ? "Kirim Ulang dalam ${_resendCooldown}d"
+                              : (_isResending
+                                    ? "Mengirim..."
+                                    : "Kirim Ulang Email Verifikasi"),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                       ),
-                const SizedBox(height: 14),
+                      const SizedBox(height: 24),
 
-                // Tombol Kirim Ulang Email
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: AppColors.primary,
-                    side: const BorderSide(color: AppColors.primary),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                  ),
-                  onPressed: (_isResending || _resendCooldown > 0)
-                      ? null
-                      : _handleResendEmail,
-                  child: Text(
-                    _resendCooldown > 0
-                        ? "Kirim Ulang dalam ${_resendCooldown}d"
-                        : (_isResending
-                              ? "Mengirim..."
-                              : "Kirim Ulang Email Verifikasi"),
-                    style: const TextStyle(fontWeight: FontWeight.bold),
+                      // Opsi Logout jika ingin login ulang / ganti akun
+                      TextButton.icon(
+                        onPressed: () async {
+                          await _authService.logout();
+                        },
+                        icon: const Icon(
+                          Icons.logout,
+                          size: 18,
+                          color: Colors.grey,
+                        ),
+                        label: const Text(
+                          "Keluar / Ganti Akun",
+                          style: TextStyle(color: Colors.grey),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-                const SizedBox(height: 24),
-
-                // Opsi Logout jika ingin login ulang / ganti akun
-                TextButton.icon(
-                  onPressed: () async {
-                    await _authService.logout();
-                  },
-                  icon: const Icon(Icons.logout, size: 18, color: Colors.grey),
-                  label: const Text(
-                    "Keluar / Ganti Akun",
-                    style: TextStyle(color: Colors.grey),
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }

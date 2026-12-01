@@ -163,210 +163,251 @@ class _VerifyPhonePageState extends State<VerifyPhonePage> {
   }
 
   @override
+  @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(24.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Center(
-                  child: Container(
-                    height: 110,
-                    width: 110,
-                    decoration: BoxDecoration(
-                      color: AppColors.primary.withOpacity(0.1),
-                      shape: BoxShape.circle,
-                    ),
-                    child: const Icon(
-                      Icons.phonelink_lock_rounded,
-                      size: 54,
-                      color: AppColors.primary,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 28),
-                const Text(
-                  "Verifikasi Nomor Telepon",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 24,
-                    fontWeight: FontWeight.bold,
-                    color: AppColors.primary,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  "Langkah 2 dari 2\nEmail Anda sudah terverifikasi. Masukkan nomor telepon aktif untuk menerima kode OTP.",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 14, color: Colors.grey.shade700),
-                ),
-                const SizedBox(height: 28),
+      // Mencegah gambar background ikut terpotong/bergeser saat keyboard muncul
+      resizeToAvoidBottomInset: false,
+      body: Stack(
+        children: [
+          // Layer 1: Background gambar fleksibel (full screen)
+          Positioned.fill(
+            child: Image.asset(
+              'assets/background.png',
+              fit: BoxFit.cover,
+              alignment: Alignment.center,
+            ),
+          ),
 
-                // Input Nomor Telepon
-                TextField(
-                  controller: _phoneController,
-                  enabled: !_otpSent,
-                  keyboardType: TextInputType.phone,
-                  style: const TextStyle(color: Colors.black87),
-                  decoration: _buildInputDecoration(
-                    label: "Nomor HP / WhatsApp",
-                    hint: "08123456789",
-                    icon: Icons.phone_android_outlined,
-                  ),
-                ),
-                const SizedBox(height: 16),
+          Positioned.fill(
+            child: Container(color: Colors.white.withValues(alpha: 0.25)),
+          ),
 
-                if (!_otpSent) ...[
-                  _isSendingOtp
-                      ? const Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.primary,
-                          ),
-                        )
-                      : ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          onPressed: () => _handleSendOtp(),
-                          child: const Text(
-                            "Kirim Kode OTP",
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                ] else ...[
-                  // Input 6 Digit OTP
-                  TextField(
-                    controller: _otpController,
-                    keyboardType: TextInputType.number,
-                    maxLength: 6,
-                    style: const TextStyle(
-                      color: Colors.black87,
-                      letterSpacing: 6,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 18,
-                    ),
-                    decoration: _buildInputDecoration(
-                      label: "Kode OTP (6 Digit)",
-                      icon: Icons.sms_outlined,
-                    ),
-                  ),
-
-                  const Text(
-                    "*Silahkan Hubungi Admin Untuk Mendapatkan Kode OTP\n(Karena Masih Dalam Tahap Pengembangan)",
-                    style: TextStyle(fontSize: 13, color: Colors.grey),
-                  ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primary,
-                      side: const BorderSide(color: AppColors.primary),
-                      padding: const EdgeInsets.symmetric(
-                        vertical: 16,
-                        horizontal: 16,
-                      ),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                    ),
-                    onPressed: _handleContactAdminWa,
-                    icon: const Icon(Icons.chat),
-                    label: const Text(
-                      "Hubungi Admin WA (0857-3056-0388)",
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-
-                  _isVerifyingOtp
-                      ? const Center(
-                          child: CircularProgressIndicator(
-                            color: AppColors.primary,
-                          ),
-                        )
-                      : ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: AppColors.primary,
-                            foregroundColor: Colors.white,
-                            padding: const EdgeInsets.symmetric(vertical: 16),
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                          ),
-                          onPressed: _handleVerifyOtp,
-                          child: const Text(
-                            "Verifikasi & Lanjutkan",
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                  const SizedBox(height: 12),
-
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          // Layer 2: Konten Verifikasi Nomor Telepon
+          SafeArea(
+            child: Padding(
+              // Memberi ruang scroll otomatis saat keyboard muncul
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.viewInsetsOf(context).bottom,
+              ),
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(24.0),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      TextButton(
-                        onPressed: () {
-                          setState(() {
-                            _otpSent = false;
-                            _otpController.clear();
-                          });
-                        },
-                        child: const Text(
-                          "Ubah Nomor",
-                          style: TextStyle(color: AppColors.primary),
+                      Center(
+                        child: Container(
+                          height: 110,
+                          width: 110,
+                          decoration: BoxDecoration(
+                            color: AppColors.primary.withValues(alpha: 0.1),
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.phonelink_lock_rounded,
+                            size: 54,
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
-                      TextButton(
-                        onPressed: (_isSendingOtp || _resendCooldown > 0)
-                            ? null
-                            : () => _handleSendOtp(isResend: true),
-                        child: Text(
-                          _resendCooldown > 0
-                              ? "Kirim Ulang (${_resendCooldown}d)"
-                              : "Kirim Ulang OTP",
+                      const SizedBox(height: 28),
+                      const Text(
+                        "Verifikasi Nomor Telepon",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 24,
+                          fontWeight: FontWeight.bold,
+                          color: AppColors.primary,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Text(
+                        "Langkah 2 dari 2\nEmail Anda sudah terverifikasi. Masukkan nomor telepon aktif untuk menerima kode OTP.",
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 14,
+                          color: Colors.grey.shade700,
+                        ),
+                      ),
+                      const SizedBox(height: 28),
+
+                      // Input Nomor Telepon
+                      TextField(
+                        controller: _phoneController,
+                        enabled: !_otpSent,
+                        keyboardType: TextInputType.phone,
+                        style: const TextStyle(
+                          color: Colors.black87,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        decoration: _buildInputDecoration(
+                          label: "Nomor HP / WhatsApp",
+                          hint: "08123456789",
+                          icon: Icons.phone_android_outlined,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+
+                      if (!_otpSent) ...[
+                        _isSendingOtp
+                            ? const Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            : ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                onPressed: () => _handleSendOtp(),
+                                child: const Text(
+                                  "Kirim Kode OTP",
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                      ] else ...[
+                        // Input 6 Digit OTP
+                        TextField(
+                          controller: _otpController,
+                          keyboardType: TextInputType.number,
+                          maxLength: 6,
                           style: const TextStyle(
-                            color: AppColors.primary,
+                            color: Colors.black87,
+                            letterSpacing: 6,
                             fontWeight: FontWeight.bold,
+                            fontSize: 18,
                           ),
+                          decoration: _buildInputDecoration(
+                            label: "Kode OTP (6 Digit)",
+                            icon: Icons.sms_outlined,
+                          ),
+                        ),
+
+                        const Text(
+                          "*Silahkan Hubungi Admin Untuk Mendapatkan Kode OTP\n(Karena Masih Dalam Tahap Pengembangan)",
+                          style: TextStyle(fontSize: 13, color: Colors.grey),
+                        ),
+                        const SizedBox(height: 8),
+                        OutlinedButton.icon(
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: AppColors.primary,
+                            side: const BorderSide(color: AppColors.primary),
+                            padding: const EdgeInsets.symmetric(
+                              vertical: 16,
+                              horizontal: 16,
+                            ),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                          ),
+                          onPressed: _handleContactAdminWa,
+                          icon: const Icon(Icons.chat),
+                          label: const Text(
+                            "Hubungi Admin WA (0857-3056-0388)",
+                            style: TextStyle(
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+
+                        _isVerifyingOtp
+                            ? const Center(
+                                child: CircularProgressIndicator(
+                                  color: AppColors.primary,
+                                ),
+                              )
+                            : ElevatedButton(
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: AppColors.primary,
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(
+                                    vertical: 16,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                  ),
+                                ),
+                                onPressed: _handleVerifyOtp,
+                                child: const Text(
+                                  "Verifikasi & Lanjutkan",
+                                  style: TextStyle(
+                                    fontSize: 15,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+                        const SizedBox(height: 12),
+
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            TextButton(
+                              onPressed: () {
+                                setState(() {
+                                  _otpSent = false;
+                                  _otpController.clear();
+                                });
+                              },
+                              child: const Text(
+                                "Ubah Nomor",
+                                style: TextStyle(color: AppColors.primary),
+                              ),
+                            ),
+                            TextButton(
+                              onPressed: (_isSendingOtp || _resendCooldown > 0)
+                                  ? null
+                                  : () => _handleSendOtp(isResend: true),
+                              child: Text(
+                                _resendCooldown > 0
+                                    ? "Kirim Ulang (${_resendCooldown}d)"
+                                    : "Kirim Ulang OTP",
+                                style: const TextStyle(
+                                  color: AppColors.primary,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+
+                      const SizedBox(height: 24),
+                      TextButton.icon(
+                        onPressed: () async {
+                          await _authService.logout();
+                        },
+                        icon: const Icon(
+                          Icons.logout,
+                          size: 18,
+                          color: Colors.grey,
+                        ),
+                        label: const Text(
+                          "Keluar / Lanjutkan Nanti",
+                          style: TextStyle(color: Colors.grey),
                         ),
                       ),
                     ],
                   ),
-                ],
-
-                const SizedBox(height: 24),
-                TextButton.icon(
-                  onPressed: () async {
-                    await _authService.logout();
-                  },
-                  icon: const Icon(Icons.logout, size: 18, color: Colors.grey),
-                  label: const Text(
-                    "Keluar / Lanjutkan Nanti",
-                    style: TextStyle(color: Colors.grey),
-                  ),
                 ),
-              ],
+              ),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
