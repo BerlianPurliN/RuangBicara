@@ -48,3 +48,5 @@ app.*.map.json
 .env
 .vercel
 .env*
+
+lib/firebase_options.dart
